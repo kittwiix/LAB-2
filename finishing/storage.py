@@ -11,6 +11,7 @@ class CalculationsDB:
     """Обёртка над sqlite3: таблица сохранённых расчётов."""
 
     def __init__(self, path='calculations.db'):
+        """Открываю базу и создаю таблицу расчётов, если её ещё нет."""
         self._conn = sqlite3.connect(path)
         self._conn.execute(
             'CREATE TABLE IF NOT EXISTS calculations ('
@@ -48,9 +49,11 @@ class CalculationsDB:
         self._conn.close()
 
     def __len__(self):
+        """Количество сохранённых расчётов."""
         return self._conn.execute('SELECT COUNT(*) FROM calculations').fetchone()[0]
 
     def __iter__(self):
+        """Позволяет перебирать записи циклом for."""
         return iter(self.all())
 
 
