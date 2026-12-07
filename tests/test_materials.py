@@ -2,6 +2,7 @@
 """Тесты пакета finishing."""
 import os
 import sys
+from datetime import datetime
 
 import pytest
 from docx import Document
@@ -144,9 +145,14 @@ def test_db_iter_and_clear(tmp_path):
 def test_export_docx(tmp_path):
     db = CalculationsDB(str(tmp_path / 'test.db'))
     db.add(Wallpaper(53, 0.53, 10.0, 590, 10))
-    path = export_docx(db.all(), str(tmp_path / 'report.docx'))
+    fixed = datetime(2026, 12, 7, 12, 34, 56)
+    path = export_docx(db.all(), str(tmp_path / 'report.docx'),
+                       exported_at=fixed)
     db.close()
     doc = Document(path)
+    assert doc.paragraphs[1].text == (
+        'Дата и время экспорта: 07.12.2026 12:34:56'
+    )
     cells = doc.tables[0].rows[1].cells
     assert cells[1].text == 'Обои'
     assert cells[4].text == '11'
@@ -156,9 +162,16 @@ def test_export_docx(tmp_path):
 def test_export_xlsx(tmp_path):
     db = CalculationsDB(str(tmp_path / 'test.db'))
     db.add(Wallpaper(53, 0.53, 10.0, 590, 10))
-    path = export_xlsx(db.all(), str(tmp_path / 'report.xlsx'))
+    fixed = datetime(2026, 12, 7, 12, 34, 56)
+    path = export_xlsx(db.all(), str(tmp_path / 'report.xlsx'),
+                       exported_at=fixed)
     db.close()
     sheet = load_workbook(path).active
-    assert sheet['B2'].value == 'Обои'
-    assert sheet['E2'].value == 11
-    assert sheet['F2'].value == pytest.approx(6490)
+    assert sheet['A1'].value == 'Расчёт закупки отделочных материалов'
+    assert sheet['A2'].value == (
+        'Дата и время экспорта: 07.12.2026 12:34:56'
+    )
+    assert sheet['B4'].value == 'Материал'
+    assert sheet['B5'].value == 'Обои'
+    assert sheet['E5'].value == 11
+    assert sheet['F5'].value == pytest.approx(6490)

@@ -12,7 +12,8 @@
 - расчёт ламината по площади упаковки;
 - учёт запаса на подрезку, по умолчанию 10 %;
 - сохранение расчётов в базу данных sqlite3;
-- экспорт расчётов в файлы report.docx и report.xlsx.
+- графический интерфейс на Tkinter: форма, результат и таблица расчётов;
+- экспорт расчётов в файлы report.docx и report.xlsx с датой и временем экспорта.
 
 ## Структура проекта
 
@@ -21,7 +22,8 @@ finishing/                 пакет с логикой приложения
     catalog.py             справочник стандартных размеров материалов
     materials.py           классы материалов и формулы расчёта
     storage.py             база данных sqlite3 и экспорт в docx/xlsx
-main.py                    консольное меню
+    gui.py                 графический интерфейс на Tkinter
+main.py                    точка входа: GUI или консоль
 tests/test_materials.py    тесты pytest
 Dockerfile                 сборка контейнера
 requirements.txt           зависимости
@@ -38,7 +40,18 @@ python -m venv .venv
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+Графический интерфейс:
+
+```bash
 python main.py
+```
+
+Консольное меню:
+
+```bash
+python main.py --console
 ```
 
 ## Тесты
@@ -53,6 +66,9 @@ python -m pytest -v
 docker build -t finishing-lab .
 docker run -it --rm finishing-lab
 ```
+
+В контейнере запускается консольный режим (`--console`), потому что для
+Tkinter нужен графический экран.
 
 ## Краткая справка
 

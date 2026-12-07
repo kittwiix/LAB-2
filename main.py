@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""ЛР №2, вариант 10. Консольный расчёт закупки отделочных материалов."""
+"""ЛР №2, вариант 10. Расчёт закупки отделочных материалов."""
+import argparse
 import math
 
 from finishing import (DEFAULT_RESERVE, LAMINATE_PACKS, TILE_SIZES, WALLPAPER_SIZES,
@@ -94,7 +95,7 @@ def show_results(db):
     print(f'Всего записей: {len(db)}')
 
 
-def main():
+def console_main():
     """Главный цикл консольного меню."""
     db = CalculationsDB()
     while True:
@@ -121,6 +122,20 @@ def main():
             print('Файл сохранён:', export_xlsx(db.all()))
         else:
             print('Нет такого пункта меню')
+
+
+def main():
+    """Выбираю графический или консольный режим."""
+    parser = argparse.ArgumentParser(
+        description='Отделочные материалы: расчёт закупки')
+    parser.add_argument('--console', action='store_true',
+                        help='консольное меню вместо окна')
+    args = parser.parse_args()
+    if args.console:
+        console_main()
+    else:
+        from finishing.gui import run_gui
+        run_gui()
 
 
 if __name__ == '__main__':
